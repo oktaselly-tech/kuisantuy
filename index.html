@@ -1,0 +1,926 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>KuisSantuy — Platform Kuis</title>
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+    :root{
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --muted: #64748b;
+      --accent: #1e293b;
+      --primary: #0f172a;
+      --pill: #f1f5f9;
+      --glass: rgba(15,23,36,0.04);
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --info: #3b82f6;
+      --purple: #8b5cf6;
+      --gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      --shadow: 0 10px 25px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+      --shadow-lg: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+      --radius: 16px;
+      font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%;scroll-behavior:smooth}
+    body{
+      margin:0;
+      background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+      color:var(--accent);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      line-height:1.6;
+      padding-bottom:60px;
+      overflow-x:hidden;
+    }
+
+    /* Animated background */
+    body::before {
+      content: '';
+      position: fixed;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(102,126,234,0.1) 1px, transparent 1px);
+      background-size: 50px 50px;
+      animation: float 20s ease-in-out infinite;
+      z-index: -1;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      50% { transform: translate(-30px, -30px) rotate(180deg); }
+    }
+
+    /* Header with glassmorphism */
+    .header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:20px 32px;
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+      position:sticky;
+      top:0;
+      z-index:100;
+      transition: all 0.3s ease;
+    }
+    
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      font-weight:800;
+      font-size:22px;
+      color:var(--primary);
+      cursor: pointer;
+    }
+    
+    .logo{
+      width:48px;height:48px;border-radius:12px;
+      display:grid;place-items:center;
+      background: var(--gradient);
+      color: white;
+      font-weight:900;
+      font-size: 18px;
+      box-shadow: var(--shadow);
+      transition: transform 0.2s ease;
+    }
+    
+    .logo:hover {
+      transform: scale(1.05);
+    }
+    
+    nav{display:flex;gap:8px;align-items:center}
+    nav a{
+      color:var(--muted);
+      text-decoration:none;
+      padding:12px 16px;
+      border-radius:12px;
+      font-weight:500;
+      transition: all 0.2s ease;
+    }
+    
+    nav a:hover{
+      background: rgba(102,126,234,0.1);
+      color:var(--primary);
+      transform: translateY(-1px);
+    }
+    
+    .auth{display:flex;gap:12px;align-items:center}
+    .btn{
+      background:var(--accent);
+      color:white;
+      padding:12px 20px;
+      border-radius:12px;
+      border:none;
+      cursor:pointer;
+      font-weight:600;
+      font-size:14px;
+      transition: all 0.2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .btn:hover{
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+    }
+    
+    .btn.secondary{
+      background:white;
+      color:var(--accent);
+      border:1px solid rgba(15,23,36,0.1);
+    }
+    
+    .btn.secondary:hover{
+      background: var(--pill);
+    }
+    
+    .small{padding:8px 16px;font-size:13px}
+
+    /* Enhanced Hero */
+    .hero{
+      text-align:center;
+      padding:80px 20px 60px;
+      max-width:1200px;
+      margin:0 auto;
+      position: relative;
+    }
+    
+    .hero h1{
+      font-size:64px;
+      margin:0 0 20px;
+      letter-spacing:-2px;
+      color:var(--primary);
+      background: linear-gradient(135deg, var(--primary) 0%, var(--info) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: slideUp 0.8s ease-out;
+    }
+    
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .hero p{
+      color:var(--muted);
+      font-size:20px;
+      margin:0 0 40px;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+      animation: slideUp 0.8s ease-out 0.2s both;
+    }
+
+    /* Enhanced Search */
+    .search-row{
+      display:flex;
+      justify-content:center;
+      gap:16px;
+      padding:0 20px;
+      margin-bottom:60px;
+      animation: slideUp 0.8s ease-out 0.4s both;
+    }
+    
+    .search-input{
+      width:min(700px,70%);
+      display:flex;
+      align-items:center;
+      background:var(--card);
+      padding:16px 20px;
+      border-radius:16px;
+      box-shadow: var(--shadow);
+      border:1px solid rgba(15,23,36,0.05);
+      transition: all 0.2s ease;
+    }
+    
+    .search-input:focus-within{
+      box-shadow: var(--shadow-lg);
+      transform: translateY(-2px);
+      border-color: var(--info);
+    }
+    
+    .search-input input{
+      flex:1;
+      border:0;
+      outline:none;
+      font-size:16px;
+      background:transparent;
+      color:var(--accent);
+      font-weight: 500;
+    }
+    
+    .search-btn{
+      background: var(--gradient);
+      color:white;
+      padding:16px 24px;
+      border-radius:16px;
+      border:none;
+      cursor:pointer;
+      font-weight:600;
+      transition: all 0.2s ease;
+      box-shadow: var(--shadow);
+    }
+    
+    .search-btn:hover{
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    /* Enhanced Cards */
+    .container{max-width:1400px;margin:0 auto;padding:20px}
+    
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:24px;
+    }
+    
+    .card{
+      background:var(--card);
+      padding:28px;
+      border-radius:20px;
+      box-shadow: var(--shadow);
+      border:1px solid rgba(15,23,36,0.05);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--gradient);
+      transform: scaleX(0);
+      transition: transform 0.3s ease;
+    }
+    
+    .card:hover {
+      transform: translateY(-8px);
+      box-shadow: var(--shadow-lg);
+    }
+    
+    .card:hover::before {
+      transform: scaleX(1);
+    }
+    
+    .card h3{
+      margin:12px 0 8px;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    
+    .badge{
+      display:inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding:8px 12px;
+      border-radius:20px;
+      font-weight:600;
+      font-size:12px;
+      background:var(--pill);
+      color:var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .card p{
+      margin:8px 0 20px;
+      color:var(--muted);
+      line-height: 1.6;
+      font-size: 14px;
+    }
+    
+    .card .start{margin-top:10px}
+
+    /* Quiz area - Enhanced */
+    .quiz-wrap{max-width:900px;margin:20px auto;padding:20px}
+    
+    .quiz-card{
+      background:var(--card);
+      padding:32px;
+      border-radius:20px;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid rgba(15,23,36,0.05);
+    }
+    
+    .q-head{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:20px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--pill);
+    }
+    
+    .q-body{margin:24px 0}
+    
+    .options{
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+    }
+    
+    .option{
+      padding:16px 20px;
+      border-radius:12px;
+      border:2px solid rgba(15,23,36,0.06);
+      cursor:pointer;
+      display:flex;
+      align-items:center;
+      gap:12px;
+      background:transparent;
+      transition: all 0.2s ease;
+    }
+    
+    .option:hover {
+      border-color: var(--info);
+      background: rgba(59,130,246,0.05);
+      transform: translateX(4px);
+    }
+    
+    .option input{transform:scale(1.2);margin-right:6px;accent-color: var(--info);}
+    
+    .controls{
+      display:flex;
+      justify-content:space-between;
+      gap:16px;
+      margin-top:30px;
+      padding-top: 20px;
+      border-top: 1px solid var(--pill);
+    }
+    
+    .controls .left{display:flex;gap:12px}
+
+    /* Review - Enhanced */
+    .review-qa{
+      background: var(--card);
+      border-radius:12px;
+      padding:20px;
+      border:1px solid rgba(15,23,36,0.06);
+      margin-bottom:16px;
+      box-shadow: var(--shadow);
+      border-left: 4px solid var(--pill);
+    }
+    
+    .correct{background:#f0fdf4;border-left:4px solid var(--success);padding:12px;border-radius:8px;margin-top:12px}
+    .wrong{background:#fef2f2;border-left:4px solid var(--danger);padding:12px;border-radius:8px;margin-top:12px}
+
+    /* Footer note */
+    .note{color:var(--muted);font-size:14px;margin-top:10px;text-align:center}
+
+    /* Enhanced Modal */
+    .modal {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      z-index: 1000;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+    }
+    
+    .modal.show {
+      opacity: 1;
+      visibility: visible;
+    }
+    
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 36, 0.6);
+      backdrop-filter: blur(8px);
+    }
+    
+    .modal-content {
+      background: var(--card);
+      padding: 32px;
+      border-radius: 20px;
+      z-index: 1001;
+      max-width: 480px;
+      width: 90%;
+      box-shadow: var(--shadow-lg);
+      transform: scale(0.9);
+      transition: transform 0.3s ease;
+    }
+    
+    .modal.show .modal-content {
+      transform: scale(1);
+    }
+    
+    .modal h3 {
+      margin: 0 0 12px;
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    
+    .modal p {
+      margin: 0 0 24px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    
+    .modal input {
+      width: 100%;
+      padding: 16px;
+      border-radius: 12px;
+      border: 2px solid rgba(15,23,36,0.1);
+      margin-bottom: 20px;
+      font-size: 16px;
+      transition: border-color 0.2s ease;
+    }
+    
+    .modal input:focus {
+      outline: none;
+      border-color: var(--info);
+    }
+    
+    .modal-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+    }
+
+    /* Mobile Responsive */
+    @media (max-width:1100px){.grid{grid-template-columns:repeat(3,1fr)}.hero h1{font-size:48px}}
+    @media (max-width:820px){.grid{grid-template-columns:repeat(2,1fr)}.hero h1{font-size:40px}.search-row{padding:0 12px}}
+    @media (max-width:560px){
+      .grid{grid-template-columns:repeat(1,1fr)}
+      .header{padding:12px}
+      .hero{padding:60px 12px}
+      .hero h1{font-size:32px}
+      .search-input{width:100%}
+      .search-row{flex-direction:column;gap:12px}
+      .quiz-card{padding:24px}
+      .controls{flex-direction:column}
+      .controls .left{width:100%;justify-content:space-between}
+      nav{display:none}
+    }
+
+    /* Focus states */
+    .option:focus-within{outline:2px solid rgba(59,130,246,0.3);outline-offset:2px}
+    .disabled{opacity:0.5;pointer-events:none}
+  </style>
+
+</head>
+<body>
+
+  <header class="header">
+    <div class="brand">
+      <div class="logo">KS</div>
+      <div>KuisSantuy</div>
+    </div>
+
+    <nav>
+      <a href="#" data-link="home">Beranda</a>
+      <a href="#" data-link="kuis">Kuis</a>
+      <a href="#" data-link="profil">Profil</a>
+    </nav>
+
+    <div class="auth">
+      <div id="userGreeting" style="color:var(--muted);font-weight:600">Hai, Tamu</div>
+      <button class="btn secondary small" id="btnLogin">Login</button>
+      <button class="btn small" id="btnLogout" style="display:none">Logout</button>
+    </div>
+  </header>
+
+  <main id="app">
+    <!-- HOME -->
+    <section id="homeView">
+      <div class="hero">
+        <h1>Platform Kuis Digital Terbaik</h1>
+        <p>Uji pengetahuanmu dengan kuis singkat. Pilih kategori dan mulai kerjakan — satu soal per halaman.</p>
+
+        <div class="search-row">
+          <div class="search-input">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" style="opacity:.6;margin-right:8px"><path d="M21 21l-4.35-4.35" stroke="#000" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <input id="searchBox" placeholder="Cari kuis favorit..." aria-label="search quizzes">
+          </div>
+          <button class="search-btn" id="searchBtn">Cari Kuis</button>
+        </div>
+      </div>
+
+      <div class="container">
+        <h2 style="margin:18px 0 10px;display:flex;align-items:center;gap:10px"><span style="font-size:22px">⭐</span> Kuis Unggulan</h2>
+
+        <div id="cardsGrid" class="grid" role="list">
+          <!-- cards injected by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- QUIZ VIEW -->
+    <section id="quizView" style="display:none">
+      <div class="quiz-wrap">
+        <div class="quiz-card" id="quizCard">
+          <div class="q-head">
+            <div>
+              <div style="font-size:13px;color:var(--muted)" id="quizCategoryLabel">Kategori</div>
+              <h2 id="quizTitle" style="margin:6px 0">Matematika Dasar</h2>
+            </div>
+            <div id="progressLabel" style="color:var(--muted);font-weight:600">Soal 1 / 5</div>
+          </div>
+
+          <div class="q-body" id="questionArea">
+            <!-- question injected -->
+          </div>
+
+          <div class="controls">
+            <div class="left">
+              <button class="btn secondary small" id="prevBtn">Previous</button>
+              <button class="btn secondary small" id="nextBtn">Next</button>
+            </div>
+            <div>
+              <button class="btn small" id="submitBtn">Selesai & Submit</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="text-align:center;margin-top:12px">
+          <button class="btn secondary small" id="backHome">Kembali ke Beranda</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- REVIEW VIEW -->
+    <section id="reviewView" style="display:none">
+      <div class="container" style="max-width:900px">
+        <h2>Review — <span id="reviewTitle"></span></h2>
+        <div id="reviewList" style="margin-top:14px"></div>
+
+        <div style="text-align:center;margin-top:16px">
+          <button class="btn secondary small" id="backFromReview">Kembali</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- LOGIN MODAL -->
+    <div id="loginModal" style="display:none;position:fixed;inset:0;place-items:center;z-index:50;">
+      <div style="position:absolute;inset:0;background:rgba(10,12,20,0.35)"></div>
+      <div style="background:var(--card);padding:22px;border-radius:14px;z-index:60;max-width:420px;width:94%;box-shadow:0 20px 60px rgba(10,20,30,0.2)">
+        <h3 style="margin:0 0 8px">Masuk ke KuisSantuy</h3>
+        <p style="margin:0 0 14px;color:var(--muted)">Login tanpa database (simulasi) — nama akan tersimpan di browser.</p>
+        <input id="nameInput" placeholder="Masukkan namamu" style="width:100%;padding:10px;border-radius:10px;border:1px solid rgba(12,18,32,0.06);margin-bottom:12px">
+        <div style="display:flex;gap:8px;justify-content:flex-end">
+          <button class="btn secondary small" id="closeLogin">Batal</button>
+          <button class="btn small" id="doLogin">Masuk</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer style="padding:22px;text-align:center;color:var(--muted);font-size:13px">
+    © <span id="year"></span> KuisSantuy — dibuat cepat
+  </footer>
+
+<script>
+/* ---------------------------
+  DATA: mapel + soal (5 soal tiap mapel)
+   - each question: {q, choices:[], answerIndex}
+   - you can change soal di sini
+----------------------------*/
+const QUIZZES = [
+  {
+    id: 'matematika',
+    title: 'Matematika Dasar',
+    difficulty: 'Easy',
+    description: 'Kuis matematika singkat — operasi dasar dan logika.',
+    questions: [
+      { q: '2 + 3 = ?', choices:['4','5','6','7'], answer:1 },
+      { q: '5 × 4 = ?', choices:['20','25','10','15'], answer:0 },
+      { q: '12 ÷ 3 = ?', choices:['3','2','4','6'], answer:2 },
+      { q: 'Akar kuadrat dari 81?', choices:['7','8','9','10'], answer:2 },
+      { q: 'Jika x+2=7, x = ?', choices:['3','4','5','6'], answer:2 }
+    ]
+  },
+  {
+    id: 'bahasa',
+    title: 'Bahasa Inggris Basic',
+    difficulty: 'Medium',
+    description: 'Latihan grammar dan kosa kata sederhana.',
+    questions: [
+      { q: 'Arti kata "Apple"?', choices:['Apel','Jambu','Jeruk','Melon'], answer:0 },
+      { q: '"She ___ happy." choose:', choices:['is','are','am','be'], answer:0 },
+      { q: 'Opposite of "Hot"?', choices:['Warm','Cold','Cool','Heat'], answer:1 },
+      { q: 'Plural of "Child"?', choices:['Childs','Childes','Children','Child'], answer:2 },
+      { q: '"I ___ to school yesterday." (go)', choices:['go','went','gone','going'], answer:1 }
+    ]
+  },
+  {
+    id: 'sains',
+    title: 'Sains & Teknologi',
+    difficulty: 'Medium',
+    description: 'Dasar-dasar sains modern.',
+    questions: [
+      { q: 'Planet terdekat ke Matahari?', choices:['Bumi','Venus','Merkurius','Mars'], answer:2 },
+      { q: 'Air membeku pada suhu (°C)?', choices:['0','100','-10','10'], answer:0 },
+      { q: 'Gas yang kita hirup utama?', choices:['CO2','Nitrogen','Oksigen','Hidrogen'], answer:2 },
+      { q: 'Sumber energi cahaya?', choices:['Bulan','Matahari','Bintang lain','Bumi'], answer:1 },
+      { q: 'Satuan listrik?', choices:['Volt','Meter','Gram','Liter'], answer:0 }
+    ]
+  },
+  {
+    id: 'sejarah',
+    title: 'Sejarah Singkat',
+    difficulty: 'Easy',
+    description: 'Soal-soal sejarah dasar.',
+    questions: [
+      { q: 'Proklamasi Indonesia dibacakan tahun?', choices:['1945','1950','1949','1948'], answer:0 },
+      { q: 'Sukarno adalah presiden ke-', choices:['1','2','3','4'], answer:0 },
+      { q: 'Ibukota Indonesia dulu?', choices:['Bandung','Bogor','Yogyakarta','Jakarta'], answer:3 },
+      { q: 'Perjanjian yang mengakhiri perang Asia?', choices:['Giyanti','Renville','Linggarjati','Brest'], answer:2 },
+      { q: 'Teknologi tulisan pertama disebut?', choices:['Hiero','Cuneiform','Latin','Runic'], answer:1 }
+    ]
+  }
+];
+
+/* ---------------------------
+  STATE stored in localStorage:
+  - userName
+  - progress: object { [quizId]: { answers: [index|null,...], finished: bool } }
+----------------------------*/
+const LS_USER = 'ks_user';
+const LS_PROGRESS = 'ks_progress';
+
+let state = {
+  user: localStorage.getItem(LS_USER) || null,
+  progress: JSON.parse(localStorage.getItem(LS_PROGRESS) || '{}'),
+  currentQuiz: null,
+  currentIndex: 0
+};
+
+/* UTIL */
+function saveProgress(){ localStorage.setItem(LS_PROGRESS, JSON.stringify(state.progress)); }
+function saveUser(){ if(state.user) localStorage.setItem(LS_USER, state.user); else localStorage.removeItem(LS_USER); }
+function el(q){ return document.querySelector(q) }
+function elAll(q){ return document.querySelectorAll(q) }
+
+/* INIT */
+document.getElementById('year').textContent = new Date().getFullYear();
+
+/* Header auth */
+function refreshAuthUI(){
+  if(state.user){
+    el('#userGreeting').textContent = `Hai, ${state.user}`;
+    el('#btnLogin').style.display = 'none';
+    el('#btnLogout').style.display = 'inline-block';
+  } else {
+    el('#userGreeting').textContent = 'Hai, Tamu';
+    el('#btnLogin').style.display = 'inline-block';
+    el('#btnLogout').style.display = 'none';
+  }
+}
+refreshAuthUI();
+
+/* Login modal handlers */
+el('#btnLogin').addEventListener('click',()=> el('#loginModal').style.display='grid');
+el('#closeLogin').addEventListener('click',()=> el('#loginModal').style.display='none');
+el('#doLogin').addEventListener('click',()=>{
+  const name = el('#nameInput').value.trim() || 'Pengguna';
+  state.user = name;
+  saveUser();
+  el('#loginModal').style.display='none';
+  el('#nameInput').value='';
+  refreshAuthUI();
+});
+el('#btnLogout').addEventListener('click',()=>{
+  state.user = null;
+  saveUser();
+  refreshAuthUI();
+});
+
+/* Render home cards */
+const cardsGrid = el('#cardsGrid');
+function renderCards(filter=''){
+  cardsGrid.innerHTML = '';
+  const qlist = QUIZZES.filter(q=> q.title.toLowerCase().includes(filter.toLowerCase()) || q.id.includes(filter.toLowerCase()));
+  qlist.forEach(q=>{
+    const finished = state.progress[q.id] && state.progress[q.id].finished;
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div>
+          <div class="badge">${q.difficulty}</div>
+          <h3>${q.title}</h3>
+          <p>${q.description}</p>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;margin-top:10px">
+        <button class="btn start" data-action="start" data-id="${q.id}">Mulai Kuis</button>
+        <button class="btn secondary small" data-action="review" data-id="${q.id}" ${!finished ? 'disabled title="Selesaikan kuis dulu untuk bisa review"':' '}>Review</button>
+      </div>
+    `;
+    cardsGrid.appendChild(card);
+  });
+}
+renderCards();
+
+/* Search */
+el('#searchBtn').addEventListener('click', ()=> {
+  const v = el('#searchBox').value.trim();
+  renderCards(v);
+});
+el('#searchBox').addEventListener('keypress', (e)=>{ if(e.key==='Enter') el('#searchBtn').click(); });
+
+/* Navigation clicks */
+document.querySelectorAll('[data-link]').forEach(a=>{
+  a.addEventListener('click',(ev)=>{
+    ev.preventDefault();
+    const link = a.getAttribute('data-link');
+    if(link==='home') showView('home');
+    if(link==='kuis') showView('home');
+    if(link==='profil') { alert('Profil sederhana: fitur profil belum dibuat.'); }
+  });
+});
+
+/* Card buttons -> start or review */
+cardsGrid.addEventListener('click',(e)=>{
+  const btn = e.target.closest('button');
+  if(!btn) return;
+  const action = btn.getAttribute('data-action');
+  const id = btn.getAttribute('data-id');
+  if(action==='start'){ startQuiz(id); }
+  if(action==='review'){ startReview(id); }
+});
+
+/* Show views */
+function showView(v){
+  el('#homeView').style.display = v==='home' ? '' : 'none';
+  el('#quizView').style.display = v==='quiz' ? '' : 'none';
+  el('#reviewView').style.display = v==='review' ? '' : 'none';
+}
+
+/* Start quiz */
+function startQuiz(quizId){
+  state.currentQuiz = QUIZZES.find(q=>q.id===quizId);
+  state.currentIndex = 0;
+  // ensure progress entry exists
+  if(!state.progress[quizId]){
+    state.progress[quizId] = { answers: Array(state.currentQuiz.questions.length).fill(null), finished:false };
+    saveProgress();
+  }
+  renderQuiz();
+  showView('quiz');
+}
+
+/* Render quiz question */
+function renderQuiz(){
+  const quiz = state.currentQuiz;
+  const idx = state.currentIndex;
+  const qobj = quiz.questions[idx];
+  const progress = state.progress[quiz.id];
+  el('#quizCategoryLabel').textContent = quiz.difficulty;
+  el('#quizTitle').textContent = quiz.title;
+  el('#progressLabel').textContent = `Soal ${idx+1} / ${quiz.questions.length}`;
+
+  const selected = progress && progress.answers[idx];
+  const area = el('#questionArea');
+  area.innerHTML = `
+    <div style="font-weight:700;font-size:18px">${qobj.q}</div>
+    <div class="q-meta" style="color:var(--muted);font-size:13px;margin-top:6px">Soal ${idx+1} dari ${quiz.questions.length}</div>
+    <div class="options" id="optionsList" style="margin-top:12px"></div>
+  `;
+  const optionsList = el('#optionsList');
+  qobj.choices.forEach((c,i)=>{
+    const opt = document.createElement('label');
+    opt.className = 'option';
+    opt.tabIndex = 0;
+    opt.innerHTML = `<input type="radio" name="opt" value="${i}" ${selected===i? 'checked' : ''}> <span>${c}</span>`;
+    opt.addEventListener('click', ()=>{
+      // select radio
+      opt.querySelector('input').checked = true;
+      // save
+      state.progress[quiz.id].answers[idx] = i;
+      saveProgress();
+    });
+    optionsList.appendChild(opt);
+  });
+
+  // prev/next enablement
+  el('#prevBtn').disabled = idx===0;
+  el('#nextBtn').disabled = idx === quiz.questions.length -1;
+}
+
+/* Prev/Next handlers */
+el('#prevBtn').addEventListener('click', ()=>{
+  if(state.currentIndex>0){
+    state.currentIndex--;
+    renderQuiz();
+  }
+});
+el('#nextBtn').addEventListener('click', ()=>{
+  if(state.currentIndex < state.currentQuiz.questions.length -1){
+    state.currentIndex++;
+    renderQuiz();
+  }
+});
+
+/* Submit quiz */
+el('#submitBtn').addEventListener('click', ()=>{
+  if(!state.user){
+    if(!confirm('Kamu belum login. Jawaban akan disimpan di browser. Ingin lanjut?')) return;
+  }
+  const quiz = state.currentQuiz;
+  // mark finished
+  state.progress[quiz.id].finished = true;
+  saveProgress();
+  alert('Kuis selesai! Kamu bisa review kuis ini di Beranda.');
+  renderCards(el('#searchBox').value.trim());
+  showView('home');
+});
+
+/* Back Home from quiz */
+el('#backHome').addEventListener('click', ()=>{
+  // we don't auto submit; saving already happens on selection
+  if(confirm('Kembali ke beranda? Perubahan tersimpan otomatis.')){
+    renderCards(el('#searchBox').value.trim());
+    showView('home');
+  }
+});
+
+/* Start Review */
+function startReview(quizId){
+  const p = state.progress[quizId];
+  if(!p || !p.finished){
+    alert('Selesaikan kuis dulu untuk bisa review.');
+    return;
+  }
+  const quiz = QUIZZES.find(q=>q.id===quizId);
+  el('#reviewTitle').textContent = quiz.title;
+  const list = el('#reviewList');
+  list.innerHTML = '';
+  quiz.questions.forEach((qs,i)=>{
+    const userAns = p.answers[i];
+    const correct = qs.answer;
+    const container = document.createElement('div');
+    container.className = 'review-qa';
+    container.innerHTML = `
+      <div style="font-weight:700">${i+1}. ${qs.q}</div>
+      <div style="margin-top:8px">${qs.choices.map((c,ci)=> {
+         const mark = ci===correct ? '<strong>(Benar)</strong>' : '';
+         return `<div style="padding:6px 0">${ci+1}. ${c} ${mark}</div>`;
+      }).join('')}</div>
+      <div style="margin-top:8px">
+        <div style="font-size:13px;color:var(--muted)">
+          Jawabanmu: ${ userAns===null ? '<em>Belum dijawab</em>' : qs.choices[userAns] }
+        </div>
+      </div>
+    `;
+    // style correct/wrong
+    const verdict = (userAns===correct) ? 'correct' : 'wrong';
+    const wrap = document.createElement('div');
+    wrap.className = verdict==='correct' ? 'correct' : 'wrong';
+    wrap.style.marginTop='8px';
+    wrap.innerHTML = `<div style="font-weight:600">${verdict==='correct' ? 'Jawaban benar' : 'Jawaban salah'}</div>`;
+    container.appendChild(wrap);
+    list.appendChild(container);
+  });
+
+  showView('review');
+}
+
+/* Back from review */
+el('#backFromReview').addEventListener('click', ()=>{
+  showView('home');
+});
+
+/* Page load: attach start buttons to initial render too (cardsGrid delegated), also re-render cards to show any finished flags */
+renderCards();
+
+/* Small UX: keyboard left/right to change question when in quiz view */
+document.addEventListener('keydown', (e)=>{
+  if(el('#quizView').style.display === '') {
+    if(e.key === 'ArrowLeft') el('#prevBtn').click();
+    if(e.key === 'ArrowRight') el('#nextBtn').click();
+  }
+});
+
+/* On load, reflect finished state in cards (e.g., show review enabled) */
+window.addEventListener('load', ()=>{
+  renderCards();
+});
+</script>
+</body>
+</html>
